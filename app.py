@@ -18,6 +18,7 @@ model = genai.GenerativeModel('gemini-2.5-flash')
 # 이 방식은 Mac, Windows 어디서든 자동으로 경로를 계산합니다.
 BASE_DIR = Path(__file__).parent
 DATA_PATH = BASE_DIR / "knowledge.json"
+LOG_PATH = BASE_DIR / "chat_stats.csv"
 
 # 2. 지식 베이스(JSON) 로드 함수 정의
 def load_knowledge():
@@ -46,14 +47,13 @@ for message in st.session_state.messages:
 
 # 5. 로그 파일 저장
 def save_chat_pair(question, answer):
-    file_name = "/Users/genoplan/Aaron/geno_chatbot/chat_stats.csv"
-    file_exists = os.path.isfile(file_name)
+    file_exists = LOG_PATH.exists()
     
     # 개행 문자 제거
     q_clean = question.replace("\n", " ").strip()
     a_clean = answer.replace("\n", " ").strip()
     
-    with open(file_name, mode="a", encoding="utf-8-sig", newline="") as f:
+    with open(LOG_PATH, mode="a", encoding="utf-8-sig", newline="") as f:
         writer = csv.writer(f, quoting=csv.QUOTE_ALL)
         if not file_exists:
             writer.writerow(["Time", "Question", "Answer"])
